@@ -1,7 +1,10 @@
 import { protectedProcedure, publicProcedure } from "../index";
-import type { RouterClient } from "@orpc/server";
+import { commentsRouter } from "./comments";
+import { postsRouter } from "./posts";
+import { reactionsRouter } from "./reactions";
+import { tagsRouter } from "./tags";
 
-export const appRouter = {
+export const appRouter: any = {
 	healthCheck: publicProcedure.handler(() => {
 		return "OK";
 	}),
@@ -11,6 +14,10 @@ export const appRouter = {
 			user: context.session?.user,
 		};
 	}),
-};
+	posts: postsRouter,
+	tags: tagsRouter,
+	reactions: reactionsRouter,
+	comments: commentsRouter,
+} as const;
+
 export type AppRouter = typeof appRouter;
-export type AppRouterClient = RouterClient<typeof appRouter>;

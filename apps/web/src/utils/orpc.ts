@@ -1,9 +1,10 @@
+import type { AppRouter } from "@Work-diaries/api/routers/index";
+import type { RouterClient } from "@orpc/server";
 import { createORPCClient } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
 import { createTanstackQueryUtils } from "@orpc/tanstack-query";
 import { QueryCache, QueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import type { AppRouterClient } from "@Work-diaries/api/routers/index";
 
 export const queryClient = new QueryClient({
 	queryCache: new QueryCache({
@@ -38,6 +39,6 @@ export const link = new RPCLink({
 	},
 });
 
-export const client: AppRouterClient = createORPCClient(link);
+export const client = createORPCClient<AppRouter>(link);
 
-export const orpc = createTanstackQueryUtils(client);
+export const orpc = createTanstackQueryUtils<RouterClient<AppRouter>>(client);

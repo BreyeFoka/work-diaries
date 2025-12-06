@@ -7,6 +7,8 @@ dotenv.config({
 import { neon, neonConfig } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 import ws from "ws";
+import * as authSchema from "./schema/auth";
+import * as postsSchema from "./schema/posts";
 
 neonConfig.webSocketConstructor = ws;
 
@@ -14,4 +16,8 @@ neonConfig.webSocketConstructor = ws;
 // neonConfig.poolQueryViaFetch = true
 
 const sql = neon(process.env.DATABASE_URL || "");
-export const db = drizzle(sql);
+export const db = drizzle(sql, { schema: { ...authSchema, ...postsSchema } });
+
+// Export all schema tables and types
+export * from "./schema/auth";
+export * from "./schema/posts";
