@@ -3,24 +3,11 @@
 import { Heart, Home, Plus, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
+import { ModeToggle } from "./mode-toggle";
 import UserMenu from "./user-menu";
 
-const publicNavigation = [
-	{
-		name: "Feed",
-		href: "/feed",
-		icon: Home,
-	},
-	{
-		name: "Search",
-		href: "/search",
-		icon: Search,
-	},
-];
-
-const authenticatedNavigation = [
+const navigation = [
 	{
 		name: "Feed",
 		href: "/feed",
@@ -45,13 +32,11 @@ const authenticatedNavigation = [
 
 export function DesktopNavigation() {
 	const pathname = usePathname();
-	const { data: session } = authClient.useSession();
-	const navigation = session ? authenticatedNavigation : publicNavigation;
 
-		return (
-			<div className="fixed top-0 right-0 left-0 z-50 hidden border-gray-800 border-b bg-gray-950/90 backdrop-blur-lg md:flex">
-				<div className="container mx-auto max-w-7xl px-6">
-					<div className="flex h-14 items-center justify-between">
+	return (
+		<div className="fixed top-0 right-0 left-0 z-50 hidden border-border/40 border-b bg-background/80 backdrop-blur-lg md:flex">
+			<div className="container mx-auto max-w-7xl px-6">
+				<div className="flex h-14 items-center justify-between">
 					{/* Logo */}
 					<Link
 						href="/feed"
@@ -92,6 +77,7 @@ export function DesktopNavigation() {
 
 					{/* User Actions */}
 					<div className="flex items-center gap-3">
+						<ModeToggle />
 						<UserMenu />
 					</div>
 				</div>

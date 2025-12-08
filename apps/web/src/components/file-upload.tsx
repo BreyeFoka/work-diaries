@@ -183,7 +183,7 @@ export function FileUpload({
 			{/* Error Message */}
 			{error && (
 				<div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-red-600 text-sm">
-					<X className="h-4 w-4 shrink-0" />
+					<X className="h-4 w-4 flex-shrink-0" />
 					<span>{error}</span>
 					<button
 						type="button"
