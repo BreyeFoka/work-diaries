@@ -2,15 +2,10 @@
 
 import { Heart, MessageCircle, Share2 } from "lucide-react";
 import Link from "next/link";
+import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { client } from "@/utils/orpc";
-
-interface PostDetailPageProps {
-	params: {
-		id: string;
-	};
-}
 
 interface Post {
 	id: string;
@@ -51,36 +46,40 @@ async function getPost(id: string): Promise<Post | null> {
 	}
 }
 
-export default function PostDetailPage({ params }: PostDetailPageProps) {
+export default function PostDetailPage() {
+	const params = useParams();
+	const id = params.id as string;
 	const [post, setPost] = useState<Post | null>(null);
 	const [loading, setLoading] = useState(true);
 
 	useEffect(() => {
-		getPost(params.id).then((fetchedPost) => {
-			setPost(fetchedPost);
-			setLoading(false);
-		});
-	}, [params.id]);
+		if (id) {
+			getPost(id).then((fetchedPost) => {
+				setPost(fetchedPost);
+				setLoading(false);
+			});
+		}
+	}, [id]);
 
 	if (loading) {
 		return (
 			<div className="min-h-screen">
 				<div className="container mx-auto max-w-3xl px-3 py-4 sm:px-4 sm:py-6">
 					<div className="animate-pulse">
-					<div className="mb-4 h-10 w-24 rounded-lg bg-gray-800" />
-					<div className="overflow-hidden rounded-xl border border-gray-800 bg-gray-900 p-6">
-						<div className="mb-4 flex items-center gap-3">
-							<div className="h-12 w-12 shrink-0 rounded-full bg-gray-800" />
-							<div className="flex-1">
-								<div className="mb-2 h-4 w-32 rounded bg-gray-800" />
-								<div className="h-3 w-24 rounded bg-gray-800" />
+						<div className="mb-4 h-10 w-24 rounded-lg bg-gray-800" />
+						<div className="overflow-hidden rounded-xl border border-gray-800 bg-gray-900 p-6">
+							<div className="mb-4 flex items-center gap-3">
+								<div className="h-12 w-12 shrink-0 rounded-full bg-gray-800" />
+								<div className="flex-1">
+									<div className="mb-2 h-4 w-32 rounded bg-gray-800" />
+									<div className="h-3 w-24 rounded bg-gray-800" />
 								</div>
 							</div>
-						<div className="space-y-3">
-							<div className="h-8 w-3/4 rounded bg-gray-800" />
-							<div className="h-4 rounded bg-gray-800" />
-							<div className="h-4 w-5/6 rounded bg-gray-800" />
-							<div className="mt-4 h-64 rounded-lg bg-gray-800" />
+							<div className="space-y-3">
+								<div className="h-8 w-3/4 rounded bg-gray-800" />
+								<div className="h-4 rounded bg-gray-800" />
+								<div className="h-4 w-5/6 rounded bg-gray-800" />
+								<div className="mt-4 h-64 rounded-lg bg-gray-800" />
 							</div>
 						</div>
 					</div>
@@ -232,22 +231,22 @@ export default function PostDetailPage({ params }: PostDetailPageProps) {
 
 					{/* Actions */}
 					<div className="flex gap-3 border-t border-gray-800 px-6 py-4">
-						<Button 
-							variant="outline" 
+						<Button
+							variant="outline"
 							className="flex-1 transition-all hover:bg-red-500/10 hover:text-red-400 hover:border-red-500/30"
 						>
 							<Heart className="mr-2 h-4 w-4" />
 							Upvote
 						</Button>
-						<Button 
-							variant="outline" 
+						<Button
+							variant="outline"
 							className="flex-1 transition-all hover:bg-blue-500/10 hover:text-blue-400 hover:border-blue-500/30"
 						>
 							<MessageCircle className="mr-2 h-4 w-4" />
 							Comment
 						</Button>
-						<Button 
-							variant="outline" 
+						<Button
+							variant="outline"
 							className="flex-1 transition-all hover:bg-green-500/10 hover:text-green-400 hover:border-green-500/30"
 						>
 							<Share2 className="mr-2 h-4 w-4" />

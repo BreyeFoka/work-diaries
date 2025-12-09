@@ -1,9 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "./ui/card";
 import { Heart, MessageCircle, Eye } from "lucide-react";
+import { client } from "@/utils/orpc";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 interface PostCardProps {
 	post: {
@@ -15,6 +19,7 @@ interface PostCardProps {
 		reactionCount: number;
 		commentCount: number;
 		createdAt: Date;
+		isLiked?: boolean;
 		author: {
 			id: string;
 			name: string;
@@ -37,6 +42,10 @@ interface PostCardProps {
 }
 
 export function RefinedPostCard({ post }: PostCardProps) {
+	const [isLiked, setIsLiked] = useState(post.isLiked || false);
+	const [reactionCount, setReactionCount] = useState(post.reactionCount);
+	const [isAnimating, setIsAnimating] = useState(false);
+
 	const formatDate = (date: Date) => {
 		const now = new Date();
 		const diffMs = now.getTime() - new Date(date).getTime();
@@ -59,6 +68,28 @@ export function RefinedPostCard({ post }: PostCardProps) {
 			general: "📝"
 		};
 		return emojis[type as keyof typeof emojis] || "📝";
+	};
+
+	const handleLike = async () => {
+		// Optimistic update
+		const newLikedState = !isLiked;
+		setIsLiked(newLikedState);
+		setReactionCount((prev) => (newLikedState ? prev + 1 : prev - 1));
+		setIsAnimating(true);
+		setTimeout(() => setIsAnimating(false), 300);
+
+		try {
+			if (newLikedState) {
+				await client.reactions.add({ postId: post.id, emoji: "❤️" });
+			} else {
+				await client.reactions.remove({ postId: post.id, emoji: "❤️" });
+			}
+		} catch (error) {
+			// Revert on error
+			setIsLiked(!newLikedState);
+			setReactionCount((prev) => (newLikedState ? prev - 1 : prev + 1));
+			toast.error("Failed to update reaction");
+		}
 	};
 
 	return (
@@ -113,7 +144,7 @@ export function RefinedPostCard({ post }: PostCardProps) {
 					<Link href={`/post/${post.id}`} className="block">
 						<div className={`grid gap-2 ${post.images.length > 1 ? 'grid-cols-2' : ''}`}>
 							{post.images.slice(0, 4).map((img, idx) => (
-								<div 
+								<div
 									key={img.id}
 									className="relative aspect-video overflow-hidden rounded-xl bg-gray-800 group-hover:ring-2 ring-primary/20 transition-all"
 								>
@@ -157,9 +188,21 @@ export function RefinedPostCard({ post }: PostCardProps) {
 
 			<CardFooter className="px-5 py-4 border-t border-gray-800 bg-gray-900/50">
 				<div className="flex items-center gap-4 text-gray-500 text-sm">
-					<button className="flex items-center gap-1.5 hover:text-primary transition-colors">
-						<Heart className="w-4 h-4" />
-						<span className="font-medium">{post.reactionCount}</span>
+					<button
+						onClick={handleLike}
+						className={cn(
+							"flex items-center gap-1.5 transition-colors duration-200",
+							isLiked ? "text-red-500" : "hover:text-red-500"
+						)}
+					>
+						<Heart
+							className={cn(
+								"w-4 h-4 transition-transform duration-300",
+								isLiked && "fill-current",
+								isAnimating && "scale-125"
+							)}
+						/>
+						<span className="font-medium">{reactionCount}</span>
 					</button>
 					<Link href={`/post/${post.id}#comments`} className="flex items-center gap-1.5 hover:text-primary transition-colors">
 						<MessageCircle className="w-4 h-4" />

@@ -56,6 +56,37 @@ app.use("/uploads/*", async (c) => {
 	}
 });
 
+// Proxy R2 files for private buckets or when R2_PUBLIC_URL is not set
+app.get("/r2/:key", async (c) => {
+	const key = c.req.param("key");
+	const { r2Client } = await import("./lib/r2.js");
+	const { GetObjectCommand } = await import("@aws-sdk/client-s3");
+
+	try {
+		const command = new GetObjectCommand({
+			Bucket: process.env.R2_BUCKET_NAME,
+			Key: key,
+		});
+
+		const response = await r2Client.send(command);
+		const byteArray = await response.Body?.transformToByteArray();
+
+		if (!byteArray) {
+			return c.json({ error: "File not found" }, 404);
+		}
+
+		return c.newResponse(Buffer.from(byteArray), {
+			headers: {
+				"Content-Type": response.ContentType || "application/octet-stream",
+				"Cache-Control": "public, max-age=31536000, immutable",
+			},
+		});
+	} catch (error) {
+		console.error("Error serving R2 file:", error);
+		return c.json({ error: "File not found" }, 404);
+	}
+});
+
 // File upload endpoint
 app.post("/upload", async (c) => {
 	try {

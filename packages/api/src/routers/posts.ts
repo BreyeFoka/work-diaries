@@ -1,5 +1,5 @@
-import { image, post, postTag, tag } from "@Work-diaries/db";
-import { and, desc, eq, ilike, sql } from "drizzle-orm";
+import { image, post, postTag, reaction, tag } from "@Work-diaries/db";
+import { and, desc, eq, ilike, inArray, sql } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { z } from "zod";
 import { o, protectedProcedure, publicProcedure } from "../index";
@@ -227,10 +227,35 @@ export const postsRouter: any = o.router({
 			});
 
 			const posts = await query;
+			let postsWithLikeStatus = posts.map((p) => ({ ...p, isLiked: false }));
+
+			// Check user's reactions if logged in
+			if (context.session?.user) {
+				const userId = context.session.user.id;
+				const postIds = posts.map((p) => p.id);
+
+				if (postIds.length > 0) {
+					const userReactions = await context.db.query.reaction.findMany({
+						where: and(
+							inArray(reaction.postId, postIds),
+							eq(reaction.userId, userId)
+						),
+						columns: {
+							postId: true,
+						}
+					});
+
+					const likedPostIds = new Set(userReactions.map((r) => r.postId));
+					postsWithLikeStatus = posts.map((p) => ({
+						...p,
+						isLiked: likedPostIds.has(p.id),
+					}));
+				}
+			}
 
 			// Filter by tags if provided
 			if (input.tags && input.tags.length > 0) {
-				const filteredPosts = posts.filter((p) =>
+				const filteredPosts = postsWithLikeStatus.filter((p) =>
 					input.tags?.some((tagSlug) =>
 						p.tags.some((pt) => pt.tag.slug === tagSlug),
 					),
@@ -238,7 +263,7 @@ export const postsRouter: any = o.router({
 				return filteredPosts;
 			}
 
-			return posts;
+			return postsWithLikeStatus;
 		}),
 
 	// Get single post by ID
@@ -279,7 +304,19 @@ export const postsRouter: any = o.router({
 				})
 				.where(eq(post.id, input.id));
 
-			return postData;
+			// Check if liked
+			let isLiked = false;
+			if (context.session?.user) {
+				const r = await context.db.query.reaction.findFirst({
+					where: and(
+						eq(reaction.postId, input.id),
+						eq(reaction.userId, context.session.user.id)
+					),
+				});
+				isLiked = !!r;
+			}
+
+			return { ...postData, isLiked };
 		}),
 
 	// Update post

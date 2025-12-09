@@ -1,5 +1,5 @@
 import { useForm } from "@tanstack/react-form";
-import { Code2, Lock, Mail } from "lucide-react";
+import { Code2, Lock, Mail, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -9,6 +9,7 @@ import Loader from "./loader";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
+import { motion } from "framer-motion";
 
 export default function SignInForm({
 	onSwitchToSignUp,
@@ -42,7 +43,7 @@ export default function SignInForm({
 		},
 		validators: {
 			onSubmit: z.object({
-				email: z.email("Invalid email address"),
+				email: z.string().email("Invalid email address"),
 				password: z.string().min(8, "Password must be at least 8 characters"),
 			}),
 		},
@@ -53,51 +54,82 @@ export default function SignInForm({
 	}
 
 	return (
-		<div className="flex min-h-screen bg-gray-950">
+		<div className="flex min-h-screen bg-background text-foreground overflow-hidden relative transition-colors duration-300">
+			{/* Background Blobs */}
+			<div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0 pointer-events-none">
+				<div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 rounded-full blur-[120px] animate-pulse" />
+				<div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-500/20 rounded-full blur-[120px] animate-pulse delay-1000" />
+			</div>
+
 			{/* Left Side - Branding */}
-			<div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-primary/20 via-purple-900/20 to-gray-900 p-12 flex-col justify-between">
+			<motion.div
+				initial={{ x: -50, opacity: 0 }}
+				animate={{ x: 0, opacity: 1 }}
+				transition={{ duration: 0.6, ease: "easeOut" }}
+				className="hidden lg:flex lg:w-1/2 relative z-10 p-12 flex-col justify-between border-r border-border bg-card/10 backdrop-blur-3xl"
+			>
 				<div>
-					<Link href="/" className="flex items-center gap-3">
-						<div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary shadow-lg">
-							<Code2 className="h-6 w-6 text-white" />
+					<Link href="/" className="flex items-center gap-3 group">
+						<div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-purple-600 shadow-lg group-hover:shadow-primary/50 transition-all duration-300">
+							<Code2 className="h-6 w-6 text-primary-foreground" />
 						</div>
-						<span className="font-bold text-2xl text-white">Work Diaries</span>
+						<span className="font-bold text-2xl tracking-tight">Work Diaries</span>
 					</Link>
 				</div>
 
-				<div className="space-y-6">
-					<h2 className="font-bold text-4xl text-white leading-tight">
-						Welcome back to your
-						<br />
-						<span className="text-primary">developer community</span>
+				<div className="space-y-8 max-w-lg">
+					<h2 className="font-bold text-5xl leading-tight">
+						Welcome back to your <br />
+						<span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-blue-500">
+							developer community
+						</span>
 					</h2>
-					<p className="text-gray-400 text-lg">
+					<p className="text-muted-foreground text-lg leading-relaxed">
 						Share your code stories, connect with fellow developers, and laugh at
 						the daily adventures of programming.
 					</p>
+
+					<div className="flex gap-4 pt-4">
+						<div className="flex -space-x-3">
+							{[1, 2, 3, 4].map((i) => (
+								<div key={i} className={`w-10 h-10 rounded-full border-2 border-background bg-muted flex items-center justify-center text-xs font-bold ring-2 ring-background`}>
+									{i}
+								</div>
+							))}
+						</div>
+						<div className="flex flex-col justify-center">
+							<span className="font-bold text-sm">1,000+ Developers</span>
+							<span className="text-xs text-muted-foreground">Joined this week</span>
+						</div>
+					</div>
 				</div>
 
-				<div className="text-gray-500 text-sm">
-					© 2025 Work Diaries. Made with ❤️ by developers, for developers.
+				<div className="text-muted-foreground text-sm font-medium">
+					© 2025 Work Diaries. Made with ❤️ by developers.
 				</div>
-			</div>
+			</motion.div>
 
 			{/* Right Side - Form */}
-			<div className="flex-1 flex items-center justify-center p-8">
-				<div className="w-full max-w-md space-y-8">
+			<div className="flex-1 flex items-center justify-center p-6 relative z-10">
+				<motion.div
+					initial={{ y: 20, opacity: 0 }}
+					animate={{ y: 0, opacity: 1 }}
+					transition={{ duration: 0.5, delay: 0.2 }}
+					className="w-full max-w-md p-8 rounded-3xl bg-card/40 border border-border backdrop-blur-xl shadow-2xl"
+				>
 					{/* Mobile Logo */}
-					<div className="lg:hidden text-center">
-						<Link href="/" className="inline-flex items-center gap-3 mb-8">
-							<div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary shadow-lg">
-								<Code2 className="h-6 w-6 text-white" />
+					<div className="lg:hidden text-center mb-8">
+						<Link href="/" className="inline-flex items-center gap-3">
+							<div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary">
+								<Code2 className="h-5 w-5 text-primary-foreground" />
 							</div>
-							<span className="font-bold text-2xl text-white">Work Diaries</span>
+							<span className="font-bold text-xl">Work Diaries</span>
 						</Link>
 					</div>
 
-					<div>
-						<h1 className="font-bold text-3xl text-white">Welcome back</h1>
-						<p className="mt-2 text-gray-400">Sign in to continue to your account</p>
+					<div className="mb-8">
+						<h1 className="font-bold text-3xl mb-2">Welcome back</h1>
+						<p className="text-muted-foreground">Sign in to your account to continue</p>
 					</div>
 
 					<form
@@ -112,24 +144,26 @@ export default function SignInForm({
 							<form.Field name="email">
 								{(field) => (
 									<div className="space-y-2">
-										<Label htmlFor={field.name} className="text-gray-300">
-											Email address
+										<Label htmlFor={field.name} className="text-foreground font-medium">
+											Email
 										</Label>
-										<div className="relative">
-											<Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-500" />
+										<div className="relative group">
+											<div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+												<Mail className="h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
+											</div>
 											<Input
 												id={field.name}
 												name={field.name}
 												type="email"
-												placeholder="you@example.com"
+												placeholder="name@example.com"
 												value={field.state.value}
 												onBlur={field.handleBlur}
 												onChange={(e) => field.handleChange(e.target.value)}
-												className="pl-10 bg-gray-900 border-gray-800 text-white placeholder:text-gray-500 focus:border-primary focus:ring-primary"
+												className="pl-10 h-12 bg-background/50 border-input text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:ring-primary/20 rounded-xl transition-all"
 											/>
 										</div>
 										{field.state.meta.errors.map((error) => (
-											<p key={error?.message} className="text-red-400 text-sm">
+											<p key={error?.message} className="text-red-500 text-xs mt-1">
 												{error?.message}
 											</p>
 										))}
@@ -142,11 +176,18 @@ export default function SignInForm({
 							<form.Field name="password">
 								{(field) => (
 									<div className="space-y-2">
-										<Label htmlFor={field.name} className="text-gray-300">
-											Password
-										</Label>
-										<div className="relative">
-											<Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-500" />
+										<div className="flex justify-between items-center">
+											<Label htmlFor={field.name} className="text-foreground font-medium">
+												Password
+											</Label>
+											<Link href="#" className="text-xs text-primary hover:text-primary/80 transition-colors">
+												Forgot password?
+											</Link>
+										</div>
+										<div className="relative group">
+											<div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+												<Lock className="h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
+											</div>
 											<Input
 												id={field.name}
 												name={field.name}
@@ -155,11 +196,11 @@ export default function SignInForm({
 												value={field.state.value}
 												onBlur={field.handleBlur}
 												onChange={(e) => field.handleChange(e.target.value)}
-												className="pl-10 bg-gray-900 border-gray-800 text-white placeholder:text-gray-500 focus:border-primary focus:ring-primary"
+												className="pl-10 h-12 bg-background/50 border-input text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:ring-primary/20 rounded-xl transition-all"
 											/>
 										</div>
 										{field.state.meta.errors.map((error) => (
-											<p key={error?.message} className="text-red-400 text-sm">
+											<p key={error?.message} className="text-red-500 text-xs mt-1">
 												{error?.message}
 											</p>
 										))}
@@ -172,35 +213,37 @@ export default function SignInForm({
 							{(state) => (
 								<Button
 									type="submit"
-									className="w-full h-11"
+									className="w-full h-12 text-base font-semibold bg-gradient-to-r from-primary to-purple-600 hover:from-primary/90 hover:to-purple-600/90 text-primary-foreground rounded-xl shadow-lg shadow-primary/25 transition-all active:scale-[0.98]"
 									disabled={!state.canSubmit || state.isSubmitting}
 								>
-									{state.isSubmitting ? "Signing in..." : "Sign in"}
+									{state.isSubmitting ? (
+										<span className="flex items-center gap-2">
+											<Loader /> Signing in...
+										</span>
+									) : (
+										<span className="flex items-center gap-2">
+											Sign In <ArrowRight className="w-4 h-4" />
+										</span>
+									)}
 								</Button>
 							)}
 						</form.Subscribe>
 					</form>
 
-					<div className="relative">
-						<div className="absolute inset-0 flex items-center">
-							<div className="w-full border-t border-gray-800" />
-						</div>
-						<div className="relative flex justify-center text-sm">
-							<span className="bg-gray-950 px-2 text-gray-500">or</span>
-						</div>
-					</div>
-
-					<div className="text-center">
-						<button
-							type="button"
-							onClick={onSwitchToSignUp}
-							className="text-gray-400 hover:text-primary transition-colors"
-						>
+					<div className="mt-8 pt-6 border-t border-border text-center">
+						<p className="text-muted-foreground">
 							Don't have an account?{" "}
-							<span className="text-primary font-semibold">Sign up</span>
-						</button>
+							<button
+								type="button"
+								onClick={onSwitchToSignUp}
+								className="text-foreground font-semibold hover:text-primary transition-colors inline-flex items-center gap-1 group"
+							>
+								Sign up
+								<ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5" />
+							</button>
+						</p>
 					</div>
-				</div>
+				</motion.div>
 			</div>
 		</div>
 	);

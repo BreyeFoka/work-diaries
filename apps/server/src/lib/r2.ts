@@ -25,6 +25,7 @@ export async function uploadToR2(
 	contentType: string,
 ): Promise<string> {
 	const bucketName = process.env.R2_BUCKET_NAME || "";
+	console.log("R2_PUBLIC_URL:", process.env.R2_PUBLIC_URL);
 
 	const command = new PutObjectCommand({
 		Bucket: bucketName,
@@ -35,9 +36,14 @@ export async function uploadToR2(
 
 	await r2Client.send(command);
 
-	// Return the public URL
-	const publicUrl = process.env.R2_PUBLIC_URL || "";
-	return `${publicUrl}/${fileName}`;
+	// Return the public URL or fallback to server proxy
+	const publicUrl = process.env.R2_PUBLIC_URL;
+	if (publicUrl) {
+		return `${publicUrl}/${fileName}`;
+	}
+
+	const serverUrl = process.env.SERVER_URL || "http://localhost:3000";
+	return `${serverUrl}/r2/${fileName}`;
 }
 
 /**
