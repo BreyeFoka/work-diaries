@@ -1,5 +1,5 @@
 import { useForm } from "@tanstack/react-form";
-import { Code2, Lock, Mail, User, ArrowRight } from "lucide-react";
+import { Code2, Lock, Mail, User, ArrowRight, Github } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -11,6 +11,14 @@ import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { motion } from "framer-motion";
 
+function GoogleIcon() {
+	return (
+		<svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
+			<path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.7 3.9-5.5 3.9-3.3 0-6.1-2.8-6.1-6.3s2.8-6.3 6.1-6.3c1.9 0 3.2.8 4 1.5l2.7-2.6C17.1 2.8 14.8 2 12 2 6.9 2 2.8 6.4 2.8 11.7S6.9 21.5 12 21.5c7 0 9.3-5 9.3-7.5 0-.5-.1-.9-.1-1.3H12z" />
+		</svg>
+	);
+}
+
 export default function SignUpForm({
 	onSwitchToSignIn,
 }: {
@@ -18,6 +26,20 @@ export default function SignUpForm({
 }) {
 	const router = useRouter();
 	const { isPending } = authClient.useSession();
+
+	const signInWithSocial = async (provider: "github" | "google") => {
+		await authClient.signIn.social(
+			{
+				provider,
+				callbackURL: "/feed",
+			},
+			{
+				onError: (error) => {
+					toast.error(error.error.message || error.error.statusText);
+				},
+			},
+		);
+	};
 
 	const form = useForm({
 		defaultValues: {
@@ -131,6 +153,33 @@ export default function SignUpForm({
 					<div className="mb-8">
 						<h1 className="font-bold text-3xl mb-2">Create account</h1>
 						<p className="text-muted-foreground">Join our community of developers today</p>
+					</div>
+
+					<div className="mb-6 grid grid-cols-1 gap-3">
+						<Button
+							type="button"
+							variant="outline"
+							onClick={() => signInWithSocial("github")}
+							className="h-11"
+						>
+							<Github className="mr-2 h-4 w-4" />
+							Sign up with GitHub
+						</Button>
+						<Button
+							type="button"
+							variant="outline"
+							onClick={() => signInWithSocial("google")}
+							className="h-11"
+						>
+							<GoogleIcon />
+							<span className="ml-2">Sign up with Google</span>
+						</Button>
+					</div>
+
+					<div className="mb-6 flex items-center gap-3 text-muted-foreground text-xs">
+						<div className="h-px flex-1 bg-border" />
+						<span>OR CREATE WITH EMAIL</span>
+						<div className="h-px flex-1 bg-border" />
 					</div>
 
 					<form

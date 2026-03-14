@@ -17,7 +17,7 @@ export default function FeedPage() {
 							Your Feed
 						</h1>
 						<p className="line-clamp-1 text-gray-400 text-sm sm:text-base">
-							Discover funny code moments
+							Weird PRs, clever hacks, and code that made people stare at the screen
 						</p>
 					</div>
 					<Link href="/create" className="hidden sm:block">

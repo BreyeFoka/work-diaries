@@ -3,20 +3,50 @@ import * as schema from "@Work-diaries/db/schema/auth";
 import { type BetterAuthOptions, betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 
+const isProduction = process.env.NODE_ENV === "production";
+
+const socialProviders = {
+	...(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET
+		? {
+				github: {
+					clientId: process.env.GITHUB_CLIENT_ID,
+					clientSecret: process.env.GITHUB_CLIENT_SECRET,
+				},
+			}
+		: {}),
+	...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+		? {
+				google: {
+					clientId: process.env.GOOGLE_CLIENT_ID,
+					clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+					prompt: "select_account",
+				},
+			}
+		: {}),
+};
+
+const trustedOrigins = [
+	process.env.CORS_ORIGIN,
+	process.env.WEB_URL,
+	process.env.NEXT_PUBLIC_WEB_URL,
+].filter(Boolean) as string[];
+
 export const auth = betterAuth<BetterAuthOptions>({
+	baseURL: process.env.BETTER_AUTH_URL,
 	database: drizzleAdapter(db, {
 		provider: "pg",
 
 		schema: schema,
 	}),
-	trustedOrigins: [process.env.CORS_ORIGIN || ""],
+	trustedOrigins,
 	emailAndPassword: {
 		enabled: true,
 	},
+	socialProviders,
 	advanced: {
 		defaultCookieAttributes: {
-			sameSite: "none",
-			secure: true,
+			sameSite: isProduction ? "none" : "lax",
+			secure: isProduction,
 			httpOnly: true,
 		},
 	},

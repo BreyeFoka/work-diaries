@@ -15,11 +15,30 @@ import { logger } from "hono/logger";
 
 const app = new Hono();
 
+const allowedOrigins = [
+	process.env.CORS_ORIGIN,
+	process.env.WEB_URL,
+	process.env.NEXT_PUBLIC_WEB_URL,
+	"http://localhost:3001",
+]
+	.filter(Boolean)
+	.map((origin) => origin!.replace(/\/$/, ""));
+
+const uniqueAllowedOrigins = [...new Set(allowedOrigins)];
+
 app.use(logger());
 app.use(
 	"/*",
 	cors({
-		origin: "http://localhost:3001",
+		origin: (origin) => {
+			if (!origin) {
+				return uniqueAllowedOrigins[0] || "http://localhost:3001";
+			}
+			const normalized = origin.replace(/\/$/, "");
+			return uniqueAllowedOrigins.includes(normalized)
+				? origin
+				: uniqueAllowedOrigins[0] || "http://localhost:3001";
+		},
 		allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
 		allowHeaders: ["Content-Type", "Authorization"],
 		credentials: true,
@@ -58,9 +77,16 @@ app.use("/uploads/*", async (c) => {
 
 // Proxy R2 files for private buckets or when R2_PUBLIC_URL is not set
 app.get("/r2/:key", async (c) => {
-	const key = c.req.param("key");
-	const { r2Client } = await import("./lib/r2.js");
+	const key = decodeURIComponent(c.req.param("key"));
+	const { getR2Client, isR2Configured } = await import("./lib/r2.js");
 	const { GetObjectCommand } = await import("@aws-sdk/client-s3");
+
+	if (!isR2Configured()) {
+		return c.json(
+			{ error: "R2 storage is not configured on the server" },
+			503,
+		);
+	}
 
 	try {
 		const command = new GetObjectCommand({
@@ -68,7 +94,7 @@ app.get("/r2/:key", async (c) => {
 			Key: key,
 		});
 
-		const response = await r2Client.send(command);
+		const response = await getR2Client().send(command);
 		const byteArray = await response.Body?.transformToByteArray();
 
 		if (!byteArray) {
@@ -83,6 +109,9 @@ app.get("/r2/:key", async (c) => {
 		});
 	} catch (error) {
 		console.error("Error serving R2 file:", error);
+		if (error instanceof Error) {
+			return c.json({ error: error.message }, 404);
+		}
 		return c.json({ error: "File not found" }, 404);
 	}
 });
@@ -130,6 +159,9 @@ app.post("/upload", async (c) => {
 		});
 	} catch (error) {
 		console.error("Upload error:", error);
+		if (error instanceof Error) {
+			return c.json({ error: error.message }, 500);
+		}
 		return c.json({ error: "Upload failed" }, 500);
 	}
 });

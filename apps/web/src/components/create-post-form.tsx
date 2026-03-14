@@ -39,6 +39,7 @@ interface CreatePostFormProps {
 }
 
 export function CreatePostForm({ onSubmit, isLoading }: CreatePostFormProps) {
+	const serverUrl = (process.env.NEXT_PUBLIC_SERVER_URL || "http://localhost:3000").replace(/\/$/, "");
 	const [title, setTitle] = useState("");
 	const [content, setContent] = useState("");
 	const [postType, setPostType] = useState<PostType>("general");
@@ -54,7 +55,7 @@ export function CreatePostForm({ onSubmit, isLoading }: CreatePostFormProps) {
 		const formData = new FormData();
 		formData.append("file", file);
 
-		const response = await fetch("http://localhost:3000/upload", {
+		const response = await fetch(`${serverUrl}/upload`, {
 			method: "POST",
 			body: formData,
 		});

@@ -17,19 +17,20 @@ export default function LandingPage() {
 					<h1 className="mb-6 font-bold text-5xl text-white sm:text-6xl md:text-7xl">
 						Share Your{" "}
 						<span className="bg-gradient-to-r from-primary to-purple-400 bg-clip-text text-transparent">
-							Code Stories
+							"Aaah" Code Moments
 						</span>
 					</h1>
 
 					<p className="mx-auto mb-8 max-w-2xl text-gray-400 text-lg sm:text-xl">
-						Connect with developers worldwide. Share funny bugs, epic wins, and
-						those "WTF" moments that make coding an adventure.
+						A social feed for developers to post weird PRs, cursed lint workarounds,
+						clever type hacks, and brilliant fixes that made the team stop and say,
+						"wait... that actually works".
 					</p>
 
 					<div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
 						<Link href="/login">
 							<Button size="lg" className="group">
-								Get Started
+								Start Posting
 								<ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
 							</Button>
 						</Link>
@@ -56,11 +57,11 @@ export default function LandingPage() {
 								</div>
 							</div>
 							<h3 className="mb-2 font-semibold text-white text-xl">
-								Share Moments
+								Post Weird Wins
 							</h3>
 							<p className="text-gray-400">
-								Post screenshots, code snippets, PR reviews, and Slack
-								conversations that made your day.
+								Share screenshots of suspicious code, tricky refactors,
+								and surprising fixes from real PRs.
 							</p>
 						</div>
 
@@ -71,11 +72,11 @@ export default function LandingPage() {
 								</div>
 							</div>
 							<h3 className="mb-2 font-semibold text-white text-xl">
-								Connect with Devs
+								React Fast
 							</h3>
 							<p className="text-gray-400">
-								Join a community that understands the joy and pain of
-								programming.
+								Drop comments and reactions when a post captures that exact
+								developer pain or genius move.
 							</p>
 						</div>
 
@@ -86,11 +87,11 @@ export default function LandingPage() {
 								</div>
 							</div>
 							<h3 className="mb-2 font-semibold text-white text-xl">
-								Learn & Laugh
+								Build Your Dev Journal
 							</h3>
 							<p className="text-gray-400">
-								Discover creative solutions, avoid common pitfalls, and have fun
-								along the way.
+								Track your coding journey with posts that are useful,
+								funny, and worth revisiting.
 							</p>
 						</div>
 					</div>
@@ -101,14 +102,14 @@ export default function LandingPage() {
 			<div className="py-16">
 				<div className="container mx-auto max-w-4xl px-4 text-center">
 					<h2 className="mb-4 font-bold text-3xl text-white sm:text-4xl">
-						Ready to join the community?
+						Ready to ship your first post?
 					</h2>
 					<p className="mb-8 text-gray-400 text-lg">
-						Share your first story in seconds. No credit card required.
+						Sign in with GitHub or Google and publish your first "why does this work" moment.
 					</p>
 					<Link href="/login">
 						<Button size="lg" className="group">
-							Sign Up Now
+							Join Work Diaries
 							<ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
 						</Button>
 					</Link>
