@@ -41,6 +41,13 @@ export const auth = betterAuth<BetterAuthOptions>({
 	trustedOrigins,
 	emailAndPassword: {
 		enabled: true,
+		sendResetPassword: async ({ user, url }) => {
+			// Replace this with your email provider integration in production.
+			console.info(`[Auth] Password reset link for ${user.email}: ${url}`);
+		},
+		onPasswordReset: async ({ user }) => {
+			console.info(`[Auth] Password updated for ${user.email}`);
+		},
 	},
 	socialProviders,
 	advanced: {

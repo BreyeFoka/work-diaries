@@ -76,8 +76,13 @@ app.use("/uploads/*", async (c) => {
 });
 
 // Proxy R2 files for private buckets or when R2_PUBLIC_URL is not set
-app.get("/r2/:key", async (c) => {
-	const key = decodeURIComponent(c.req.param("key"));
+app.get("/r2/*", async (c) => {
+	const encodedKey = c.req.path.replace(/^\/r2\//, "");
+	if (!encodedKey) {
+		return c.json({ error: "Missing file key" }, 400);
+	}
+
+	const key = decodeURIComponent(encodedKey);
 	const { getR2Client, isR2Configured } = await import("./lib/r2.js");
 	const { GetObjectCommand } = await import("@aws-sdk/client-s3");
 

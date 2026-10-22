@@ -1,315 +1,249 @@
 "use client";
 
-import { Edit } from "lucide-react";
+import { BarChart3, Edit, Eye, Heart, MessageSquare, Sparkles } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { PostCard } from "@/components/post-card";
+import { useEffect, useMemo, useState } from "react";
+import { RefinedPostCard as PostCard } from "@/components/refined-post-card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { authClient } from "@/lib/auth-client";
+import { client } from "@/utils/orpc";
 
-interface User {
-	id: string;
-	name: string;
-	email: string;
-	image: string | null;
-	bio?: string;
-	joinedAt: Date;
+interface Post {
+    id: string;
+    title: string;
+    content: string | null;
+    postType: string;
+    viewCount: number;
+    reactionCount: number;
+    commentCount: number;
+    createdAt: Date;
+    author: {
+        id: string;
+        name: string;
+        image: string | null;
+    };
+    images?: Array<{
+        id: string;
+        url: string;
+        thumbnailUrl: string | null;
+        alt: string | null;
+    }>;
+    tags?: Array<{
+        tag: {
+            id: string;
+            name: string;
+            slug: string;
+        };
+    }>;
 }
 
 interface UserStats {
-	totalPosts: number;
-	totalReactions: number;
-	totalComments: number;
-	totalViews: number;
+    totalPosts: number;
+    totalReactions: number;
+    totalComments: number;
+    totalViews: number;
 }
 
-interface Post {
-	id: string;
-	title: string;
-	content: string | null;
-	postType: string;
-	viewCount: number;
-	reactionCount: number;
-	commentCount: number;
-	createdAt: Date;
-	author: {
-		id: string;
-		name: string;
-		image: string | null;
-	};
-	images?: Array<{
-		id: string;
-		url: string;
-		thumbnailUrl: string | null;
-		alt: string | null;
-	}>;
-	tags?: Array<{
-		tag: {
-			id: string;
-			name: string;
-			slug: string;
-		};
-	}>;
-}
-
-async function getUserProfile(): Promise<User> {
-	// Mock data - in a real app, this would fetch from an API
-	return {
-		id: "1",
-		name: "John Developer",
-		email: "john@example.com",
-		image: null,
-		bio: "Full-stack developer who loves sharing funny code moments and overengineered solutions.",
-		joinedAt: new Date("2024-01-15"),
-	};
-}
-
-async function getUserStats(userId: string): Promise<UserStats> {
-	try {
-		const response = await fetch("http://localhost:3000/rpc/posts.list", {
-			method: "POST",
-			headers: {
-				"Content-Type": "application/json",
-			},
-			body: JSON.stringify({
-				authorId: userId,
-				limit: 100,
-			}),
-		});
-
-		if (!response.ok) {
-			return {
-				totalPosts: 0,
-				totalReactions: 0,
-				totalComments: 0,
-				totalViews: 0,
-			};
-		}
-
-		const data = await response.json();
-		const posts = data.result?.data || [];
-
-		return {
-			totalPosts: posts.length,
-			totalReactions: posts.reduce(
-				(sum: number, post: any) => sum + (post.reactionCount || 0),
-				0,
-			),
-			totalComments: posts.reduce(
-				(sum: number, post: any) => sum + (post.commentCount || 0),
-				0,
-			),
-			totalViews: posts.reduce(
-				(sum: number, post: any) => sum + (post.viewCount || 0),
-				0,
-			),
-		};
-	} catch (_error) {
-		return {
-			totalPosts: 0,
-			totalReactions: 0,
-			totalComments: 0,
-			totalViews: 0,
-		};
-	}
-}
-
-async function getUserPosts(userId: string): Promise<Post[]> {
-	try {
-		const response = await fetch("http://localhost:3000/rpc/posts.list", {
-			method: "POST",
-			headers: {
-				"Content-Type": "application/json",
-			},
-			body: JSON.stringify({
-				authorId: userId,
-				limit: 10,
-				offset: 0,
-			}),
-		});
-
-		if (!response.ok) {
-			return [];
-		}
-
-		const data = await response.json();
-		return data.result?.data || [];
-	} catch (_error) {
-		return [];
-	}
-}
+const emptyStats: UserStats = {
+    totalPosts: 0,
+    totalReactions: 0,
+    totalComments: 0,
+    totalViews: 0,
+};
 
 export default function ProfilePage() {
-	const [user, setUser] = useState<User | null>(null);
-	const [stats, setStats] = useState<UserStats | null>(null);
-	const [posts, setPosts] = useState<Post[]>([]);
-	const [loading, setLoading] = useState(true);
+    const { data: session, isPending } = authClient.useSession();
+    const [posts, setPosts] = useState<Post[]>([]);
+    const [loadingPosts, setLoadingPosts] = useState(true);
 
-	useEffect(() => {
-		const loadProfile = async () => {
-			try {
-				const [userData, statsData, postsData] = await Promise.all([
-					getUserProfile(),
-					getUserStats("1"), // Mock user ID
-					getUserPosts("1"),
-				]);
+    useEffect(() => {
+        const loadPosts = async () => {
+            if (!session?.user.id) {
+                setPosts([]);
+                setLoadingPosts(false);
+                return;
+            }
 
-				setUser(userData);
-				setStats(statsData);
-				setPosts(postsData);
-			} catch (error) {
-				console.error("Failed to load profile:", error);
-			} finally {
-				setLoading(false);
-			}
-		};
+            setLoadingPosts(true);
+            try {
+                const allPosts = await client.posts.list({
+                    limit: 100,
+                    offset: 0,
+                    visibility: "public",
+                }) as Post[];
 
-		loadProfile();
-	}, []);
+                const ownPosts = allPosts.filter((post) => post.author.id === session.user.id);
+                setPosts(ownPosts);
+            } catch (_error) {
+                setPosts([]);
+            } finally {
+                setLoadingPosts(false);
+            }
+        };
 
-	if (loading) {
-		return (
-			<div className="min-h-screen bg-gray-50">
-				<div className="container mx-auto max-w-2xl px-4 py-6">
-					<div className="animate-pulse space-y-6">
-						<div className="flex items-center space-x-4">
-							<div className="h-20 w-20 rounded-full bg-gray-200" />
-							<div className="space-y-2">
-								<div className="h-6 w-32 rounded bg-gray-200" />
-								<div className="h-4 w-24 rounded bg-gray-200" />
-							</div>
-						</div>
-						<div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-							{[...Array(4)].map((_, i) => (
-								<div key={i} className="h-20 rounded bg-gray-200" />
-							))}
-						</div>
-					</div>
-				</div>
-			</div>
-		);
-	}
+        void loadPosts();
+    }, [session?.user.id]);
 
-	if (!user) {
-		return (
-			<div className="flex min-h-screen items-center justify-center bg-gray-50">
-				<div className="text-center">
-					<h2 className="mb-2 font-semibold text-gray-900 text-xl">
-						Profile not found
-					</h2>
-					<p className="text-gray-600">Unable to load profile information</p>
-				</div>
-			</div>
-		);
-	}
+    const stats = useMemo<UserStats>(() => {
+        if (posts.length === 0) {
+            return emptyStats;
+        }
 
-	return (
-		<div className="min-h-screen bg-gray-50">
-			<div className="container mx-auto max-w-2xl px-4 py-6">
-				{/* Profile Header */}
-				<div className="mb-6 rounded-lg bg-white p-6">
-					<div className="mb-4 flex items-start justify-between">
-						<div className="flex items-center space-x-4">
-							<Avatar className="h-20 w-20">
-								<AvatarImage src={user.image || undefined} />
-								<AvatarFallback className="text-2xl">
-									{user.name
-										.split(" ")
-										.map((n) => n[0])
-										.join("")}
-								</AvatarFallback>
-							</Avatar>
-							<div>
-								<h1 className="font-bold text-2xl text-gray-900">
-									{user.name}
-								</h1>
-								<p className="text-gray-600">
-									@{user.name.toLowerCase().replace(" ", "")}
-								</p>
-								<p className="text-gray-500 text-sm">
-									Joined {user.joinedAt.toLocaleDateString()}
-								</p>
-							</div>
-						</div>
-						<Button variant="outline" size="sm">
-							<Edit className="mr-2 h-4 w-4" />
-							Edit Profile
-						</Button>
-					</div>
+        return {
+            totalPosts: posts.length,
+            totalReactions: posts.reduce((sum, post) => sum + (post.reactionCount || 0), 0),
+            totalComments: posts.reduce((sum, post) => sum + (post.commentCount || 0), 0),
+            totalViews: posts.reduce((sum, post) => sum + (post.viewCount || 0), 0),
+        };
+    }, [posts]);
 
-					{user.bio && <p className="mb-4 text-gray-700">{user.bio}</p>}
+    if (isPending) {
+        return (
+            <div className="flex min-h-screen items-center justify-center bg-[radial-gradient(circle_at_top_left,rgba(96,165,250,0.08),transparent_26%),#050816] text-white">
+                <div className="text-center">
+                    <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+                    <p className="text-sm text-white/60">Loading your profile...</p>
+                </div>
+            </div>
+        );
+    }
 
-					{/* Stats */}
-					{stats && (
-						<div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-							<div className="text-center">
-								<div className="font-bold text-2xl text-indigo-600">
-									{stats.totalPosts}
-								</div>
-								<div className="text-gray-600 text-sm">Posts</div>
-							</div>
-							<div className="text-center">
-								<div className="font-bold text-2xl text-red-600">
-									{stats.totalReactions}
-								</div>
-								<div className="text-gray-600 text-sm">Reactions</div>
-							</div>
-							<div className="text-center">
-								<div className="font-bold text-2xl text-blue-600">
-									{stats.totalComments}
-								</div>
-								<div className="text-gray-600 text-sm">Comments</div>
-							</div>
-							<div className="text-center">
-								<div className="font-bold text-2xl text-green-600">
-									{stats.totalViews}
-								</div>
-								<div className="text-gray-600 text-sm">Views</div>
-							</div>
-						</div>
-					)}
-				</div>
+    if (!session) {
+        return null;
+    }
 
-				{/* Recent Posts */}
-				<div className="space-y-4">
-					<div className="flex items-center justify-between">
-						<h2 className="font-semibold text-gray-900 text-xl">
-							Recent Posts
-						</h2>
-						<Link href="/create">
-							<Button
-								size="sm"
-								className="bg-indigo-600 text-white hover:bg-indigo-700"
-							>
-								Create Post
-							</Button>
-						</Link>
-					</div>
+    const initials = session.user.name
+        .split(" ")
+        .map((n) => n[0])
+        .join("")
+        .slice(0, 2)
+        .toUpperCase();
 
-					{posts.length === 0 ? (
-						<div className="py-12 text-center">
-							<div className="mb-4 text-6xl">📝</div>
-							<h3 className="mb-2 font-semibold text-gray-900 text-xl">
-								No posts yet
-							</h3>
-							<p className="mb-6 text-gray-600">
-								Share your first funny code moment!
-							</p>
-							<Link href="/create">
-								<Button className="bg-indigo-600 text-white hover:bg-indigo-700">
-									Create Your First Post
-								</Button>
-							</Link>
-						</div>
-					) : (
-						<div className="space-y-4">
-							{posts.map((post) => (
-								<PostCard key={post.id} post={post} />
-							))}
-						</div>
-					)}
-				</div>
-			</div>
-		</div>
-	);
+    const handle = session.user.name.toLowerCase().replace(/\s+/g, "");
+
+    return (
+        <div className="min-h-screen bg-[radial-gradient(circle_at_top_right,rgba(168,85,247,0.12),transparent_24%),radial-gradient(circle_at_bottom_left,rgba(16,185,129,0.1),transparent_26%),#050816] pb-20 text-white md:pb-8">
+            <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+                <section className="overflow-hidden rounded-4xl border border-white/10 bg-white/4 p-5 backdrop-blur-xl sm:p-7">
+                    <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-white/70 text-xs uppercase tracking-[0.16em]">
+                        <Sparkles className="h-3.5 w-3.5" />
+                        Profile Overview
+                    </div>
+
+                    <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+                        <div className="flex items-start gap-4">
+                            <Avatar className="h-20 w-20 border border-white/15">
+                                <AvatarImage src={session.user.image || undefined} />
+                                <AvatarFallback className="bg-white/8 text-white">{initials}</AvatarFallback>
+                            </Avatar>
+                            <div className="space-y-1">
+                                <h1 className="font-semibold text-3xl tracking-tight">{session.user.name}</h1>
+                                <p className="text-sm text-white/55">@{handle}</p>
+                                <p className="max-w-xl text-sm leading-6 text-white/65">
+                                    Building in public, collecting weird bugs, and turning fixes into reusable lessons.
+                                </p>
+                            </div>
+                        </div>
+
+                        <Button variant="outline" className="rounded-full border-white/15 bg-white/5 text-white hover:bg-white/10 hover:text-white">
+                            <Edit className="mr-2 h-4 w-4" />
+                            Edit profile
+                        </Button>
+                    </div>
+
+                    <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                        <div className="rounded-2xl border border-white/10 bg-white/5 p-4 text-center">
+                            <p className="font-semibold text-2xl text-cyan-200">{stats.totalPosts}</p>
+                            <p className="mt-1 text-xs text-white/55 uppercase tracking-[0.14em]">Posts</p>
+                        </div>
+                        <div className="rounded-2xl border border-white/10 bg-white/5 p-4 text-center">
+                            <p className="font-semibold text-2xl text-rose-200">{stats.totalReactions}</p>
+                            <p className="mt-1 text-xs text-white/55 uppercase tracking-[0.14em]">Reactions</p>
+                        </div>
+                        <div className="rounded-2xl border border-white/10 bg-white/5 p-4 text-center">
+                            <p className="font-semibold text-2xl text-indigo-200">{stats.totalComments}</p>
+                            <p className="mt-1 text-xs text-white/55 uppercase tracking-[0.14em]">Comments</p>
+                        </div>
+                        <div className="rounded-2xl border border-white/10 bg-white/5 p-4 text-center">
+                            <p className="font-semibold text-2xl text-emerald-200">{stats.totalViews}</p>
+                            <p className="mt-1 text-xs text-white/55 uppercase tracking-[0.14em]">Views</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section className="max-w-3xl space-y-4">
+                    <div className="flex items-center justify-between">
+                        <div className="inline-flex items-center gap-2 text-sm text-white/70">
+                            <BarChart3 className="h-4 w-4" />
+                            Recent posts
+                        </div>
+                        <Link href="/create">
+                            <Button className="rounded-full bg-white text-slate-950 hover:bg-white/90">Create post</Button>
+                        </Link>
+                    </div>
+
+                    {loadingPosts ? (
+                        <div className="space-y-4">
+                            {[...Array(3)].map((_, i) => (
+                                <div key={`profile-loading-${i}`} className="animate-pulse rounded-3xl border border-white/10 bg-white/4 p-6">
+                                    <div className="mb-4 flex items-center gap-3">
+                                        <div className="h-10 w-10 rounded-full bg-white/12" />
+                                        <div className="flex-1 space-y-2">
+                                            <div className="h-4 w-1/3 rounded bg-white/12" />
+                                            <div className="h-3 w-1/4 rounded bg-white/12" />
+                                        </div>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <div className="h-4 rounded bg-white/12" />
+                                        <div className="h-4 w-3/4 rounded bg-white/12" />
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    ) : posts.length === 0 ? (
+                        <div className="rounded-3xl border border-white/10 bg-white/4 px-6 py-12 text-center">
+                            <p className="font-semibold text-xl">No posts yet</p>
+                            <p className="mt-2 text-sm text-white/60">Share your first lesson, bug fix, or build log.</p>
+                            <Link href="/create" className="mt-5 inline-flex">
+                                <Button className="rounded-full bg-white text-slate-950 hover:bg-white/90">Create your first post</Button>
+                            </Link>
+                        </div>
+                    ) : (
+                        <div className="space-y-4">
+                            {posts.map((post) => (
+                                <PostCard key={post.id} post={post} />
+                            ))}
+                        </div>
+                    )}
+                </section>
+
+                <section className="max-w-3xl rounded-3xl border border-white/10 bg-white/4 p-5">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                            <p className="mb-1 inline-flex items-center gap-2 text-sm text-white/75">
+                                <Heart className="h-4 w-4 text-rose-200" />
+                                Engagement
+                            </p>
+                            <p className="text-xs text-white/50">Your reactions and comments are growing steadily.</p>
+                        </div>
+                        <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                            <p className="mb-1 inline-flex items-center gap-2 text-sm text-white/75">
+                                <MessageSquare className="h-4 w-4 text-indigo-200" />
+                                Discussion quality
+                            </p>
+                            <p className="text-xs text-white/50">Keep sharing detailed context to attract better feedback.</p>
+                        </div>
+                        <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                            <p className="mb-1 inline-flex items-center gap-2 text-sm text-white/75">
+                                <Eye className="h-4 w-4 text-emerald-200" />
+                                Reach
+                            </p>
+                            <p className="text-xs text-white/50">Posts with tags and screenshots usually perform best.</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    );
 }

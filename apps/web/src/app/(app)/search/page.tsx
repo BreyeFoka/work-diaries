@@ -1,6 +1,6 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { Search, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { RefinedPostCard as PostCard } from "@/components/refined-post-card";
 import { Button } from "@/components/ui/button";
@@ -78,78 +78,84 @@ export default function SearchPage() {
 		}
 	};
 
-	return (
-		<div className="min-h-screen pb-20 md:pb-8">
-			<div className="container mx-auto max-w-2xl px-3 py-4 sm:px-4 sm:py-6">
-				{/* Header */}
-				<div className="mb-4 sm:mb-6">
-					<h1 className="mb-4 font-bold text-2xl text-white sm:text-3xl">
-						Search
-					</h1>
+	const handleTagSearch = async (tag: string) => {
+		setQuery(tag);
+		setLoading(true);
+		setHasSearched(true);
+		try {
+			const results = await searchPosts(tag);
+			setPosts(results);
+		} catch (error) {
+			console.error("Search failed:", error);
+		} finally {
+			setLoading(false);
+		}
+	};
 
-					{/* Search Input */}
-					<div className="flex gap-2">
+	return (
+		<div className="min-h-screen bg-[radial-gradient(circle_at_top_left,rgba(96,165,250,0.08),transparent_24%),radial-gradient(circle_at_top_right,rgba(168,85,247,0.12),transparent_24%),#050816] pb-20 text-white md:pb-8">
+			<div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+				<section className="rounded-4xl border border-white/10 bg-white/4 p-5 backdrop-blur-xl sm:p-7">
+					<div className="mb-6 space-y-2">
+						<div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-white/70 text-xs uppercase tracking-[0.16em]">
+							<Sparkles className="h-3.5 w-3.5" />
+							Search Discussions
+						</div>
+						<h1 className="font-semibold text-3xl tracking-tight sm:text-4xl">Find fixes, stories, and patterns fast</h1>
+						<p className="text-sm text-white/65 sm:text-base">
+							Search across posts, tags, and ideas from the community.
+						</p>
+					</div>
+
+					<div className="flex flex-col gap-2 sm:flex-row">
 						<div className="relative flex-1">
-							<Search className="-translate-y-1/2 absolute top-1/2 left-3 h-4 w-4 transform text-gray-400" />
+							<Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-white/35" />
 							<Input
 								placeholder="Search posts, tags, or users..."
 								value={query}
 								onChange={(e) => setQuery(e.target.value)}
-								onKeyPress={handleKeyPress}
-								className="pl-10"
+								onKeyDown={handleKeyPress}
+								className="h-11 border-white/10 bg-white/4 pl-10 text-white placeholder:text-white/35 focus-visible:border-primary/50 focus-visible:ring-0"
 							/>
 						</div>
 						<Button
 							onClick={handleSearch}
 							disabled={loading || !query.trim()}
-							className="bg-indigo-600 text-white hover:bg-indigo-700"
+							className="h-11 rounded-full bg-white px-6 text-slate-950 hover:bg-white/90"
 						>
 							{loading ? "Searching..." : "Search"}
 						</Button>
 					</div>
-				</div>
+				</section>
 
-				{/* Results */}
 				{hasSearched && (
-					<div className="space-y-4">
-						<div className="flex items-center justify-between">
-							<h2 className="font-semibold text-gray-900 text-lg">
-								{loading
-									? "Searching..."
-									: `Results${posts.length > 0 ? ` (${posts.length})` : ""}`}
-							</h2>
-						</div>
+					<div className="max-w-3xl space-y-4">
+						<p className="text-sm text-white/55">
+							{loading ? "Searching..." : `Results${posts.length > 0 ? ` (${posts.length})` : ""}`}
+						</p>
 
 						{loading ? (
 							<div className="space-y-4">
 								{[...Array(3)].map((_, i) => (
-									<div
-										key={i}
-										className="animate-pulse rounded-lg bg-white p-6"
-									>
-										<div className="mb-4 flex items-center space-x-3">
-											<div className="h-10 w-10 rounded-full bg-gray-200" />
-											<div className="flex-1">
-												<div className="mb-2 h-4 w-1/4 rounded bg-gray-200" />
-												<div className="h-3 w-1/6 rounded bg-gray-200" />
+									<div key={i} className="animate-pulse rounded-3xl border border-white/10 bg-white/4 p-6">
+										<div className="mb-4 flex items-center gap-3">
+											<div className="h-10 w-10 rounded-full bg-white/12" />
+											<div className="flex-1 space-y-2">
+												<div className="h-4 w-1/3 rounded bg-white/12" />
+												<div className="h-3 w-1/4 rounded bg-white/12" />
 											</div>
 										</div>
 										<div className="space-y-2">
-											<div className="h-4 rounded bg-gray-200" />
-											<div className="h-4 w-3/4 rounded bg-gray-200" />
+											<div className="h-4 rounded bg-white/12" />
+											<div className="h-4 w-3/4 rounded bg-white/12" />
 										</div>
 									</div>
 								))}
 							</div>
 						) : posts.length === 0 ? (
-							<div className="py-12 text-center">
-								<div className="mb-4 text-6xl">🔍</div>
-								<h3 className="mb-2 font-semibold text-gray-900 text-xl">
-									No results found
-								</h3>
-								<p className="text-gray-600">
-									Try different keywords or check your spelling
-								</p>
+							<div className="rounded-3xl border border-white/10 bg-white/4 px-6 py-10 text-center">
+								<p className="font-semibold text-xl">No results found</p>
+								<p className="mt-2 text-sm text-white/60">Try another keyword or a broader tag.</p>
 							</div>
 						) : (
 							<div className="space-y-4">
@@ -161,12 +167,9 @@ export default function SearchPage() {
 					</div>
 				)}
 
-				{/* Popular Tags */}
 				{!hasSearched && (
-					<div className="space-y-4">
-						<h2 className="font-semibold text-gray-900 text-lg">
-							Popular Tags
-						</h2>
+					<section className="max-w-3xl rounded-3xl border border-white/10 bg-white/4 p-5 sm:p-6">
+						<p className="mb-4 font-medium text-white/85">Popular tags</p>
 						<div className="flex flex-wrap gap-2">
 							{[
 								"javascript",
@@ -184,17 +187,14 @@ export default function SearchPage() {
 									key={tag}
 									variant="outline"
 									size="sm"
-									onClick={() => {
-										setQuery(tag);
-										handleSearch();
-									}}
-									className="text-gray-600 hover:text-gray-900"
+									onClick={() => void handleTagSearch(tag)}
+									className="rounded-full border-white/10 bg-white/4 text-white/75 hover:bg-white/10 hover:text-white"
 								>
 									#{tag}
 								</Button>
 							))}
 						</div>
-					</div>
+					</section>
 				)}
 			</div>
 		</div>

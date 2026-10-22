@@ -45,11 +45,11 @@ export function DesktopNavigation() {
 					>
 						<div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary/80">
 							<span className="font-bold text-[11px] text-primary-foreground">
-								WD
+								DD
 							</span>
 						</div>
 						<span className="font-semibold text-foreground text-lg tracking-tight">
-							Work Diaries
+							Dev Diaries
 						</span>
 					</Link>
 

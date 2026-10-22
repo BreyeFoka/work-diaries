@@ -7,6 +7,8 @@ import { useInView } from "react-intersection-observer";
 import { RefinedPostCard as PostCard } from "@/components/refined-post-card";
 import { client } from "@/utils/orpc";
 
+type FeedPost = React.ComponentProps<typeof PostCard>["post"];
+
 export default function FeedList() {
     const { ref, inView } = useInView();
 
@@ -44,19 +46,19 @@ export default function FeedList() {
                 {[...Array(3)].map((_, i) => (
                     <div
                         key={i}
-                        className="animate-pulse rounded-xl border border-gray-800 bg-gray-900 p-4 shadow-sm sm:p-6"
+                        className="animate-pulse rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
                     >
                         <div className="mb-4 flex items-center space-x-3">
-                            <div className="h-10 w-10 shrink-0 rounded-full bg-gray-800" />
+                            <div className="h-10 w-10 shrink-0 rounded-full bg-slate-200" />
                             <div className="min-w-0 flex-1">
-                                <div className="mb-2 h-4 w-1/3 rounded bg-gray-800" />
-                                <div className="h-3 w-1/4 rounded bg-gray-800" />
+                                <div className="mb-2 h-4 w-1/3 rounded bg-slate-200" />
+                                <div className="h-3 w-1/4 rounded bg-slate-200" />
                             </div>
                         </div>
                         <div className="space-y-2">
-                            <div className="h-4 rounded bg-gray-800" />
-                            <div className="h-4 w-4/5 rounded bg-gray-800" />
-                            <div className="mt-3 h-48 rounded-lg bg-gray-800 sm:h-64" />
+                            <div className="h-4 rounded bg-slate-200" />
+                            <div className="h-4 w-4/5 rounded bg-slate-200" />
+                            <div className="mt-3 h-48 rounded-2xl bg-slate-200 sm:h-64" />
                         </div>
                     </div>
                 ))}
@@ -65,25 +67,29 @@ export default function FeedList() {
     }
 
     if (status === "error") {
-        return <div className="text-red-500">Error loading feed</div>;
+        return (
+            <div className="rounded-3xl border border-rose-200 bg-rose-50 p-4 text-rose-700 text-sm">
+                Could not load the feed right now. Please refresh and try again.
+            </div>
+        );
     }
 
     return (
         <div className="space-y-4">
             {data?.pages.map((group, i) => (
                 <div key={i} className="space-y-4">
-                    {group.map((post) => (
+                    {group.map((post: FeedPost) => (
                         <PostCard key={post.id} post={post} />
                     ))}
                 </div>
             ))}
 
-            <div ref={ref} className="h-4 w-full flex justify-center p-4">
-                {isFetchingNextPage && <Loader2 className="animate-spin" />}
+            <div ref={ref} className="flex h-4 w-full justify-center p-4">
+                {isFetchingNextPage && <Loader2 className="h-5 w-5 animate-spin text-slate-500" />}
             </div>
 
             {!hasNextPage && data && data.pages[0].length > 0 && (
-                <p className="text-center text-gray-500 pt-4">You've reached the end</p>
+                <p className="pt-4 text-center text-slate-500 text-sm">You are caught up for now.</p>
             )}
         </div>
     );

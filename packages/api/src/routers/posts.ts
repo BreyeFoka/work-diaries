@@ -1,8 +1,61 @@
 import { image, post, postTag, reaction, tag } from "@Work-diaries/db";
 import { and, desc, eq, ilike, inArray, sql } from "drizzle-orm";
+import type { SQL } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { z } from "zod";
 import { o, protectedProcedure, publicProcedure } from "../index";
+
+const RETRYABLE_DB_ERROR_PATTERNS = [
+	"fetch failed",
+	"connecttimeouterror",
+	"error connecting to database",
+	"timeout",
+	"econnreset",
+];
+
+function isRetryableDbError(error: unknown): boolean {
+	if (!(error instanceof Error)) {
+		return false;
+	}
+
+	const message = error.message.toLowerCase();
+	if (RETRYABLE_DB_ERROR_PATTERNS.some((pattern) => message.includes(pattern))) {
+		return true;
+	}
+
+	const cause = (error as Error & { cause?: unknown }).cause;
+	if (cause instanceof Error) {
+		const causeMessage = cause.message.toLowerCase();
+		return RETRYABLE_DB_ERROR_PATTERNS.some((pattern) =>
+			causeMessage.includes(pattern),
+		);
+	}
+
+	return false;
+}
+
+async function withDbRetry<T>(
+	operation: () => Promise<T>,
+	maxAttempts: number = 3,
+): Promise<T> {
+	let lastError: unknown;
+
+	for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+		try {
+			return await operation();
+		} catch (error) {
+			lastError = error;
+			if (!isRetryableDbError(error) || attempt === maxAttempts) {
+				throw error;
+			}
+
+			const delayMs = attempt * 250;
+			await new Promise((resolve) => setTimeout(resolve, delayMs));
+		}
+	}
+
+	throw lastError;
+}
 
 // Input schemas
 const createPostSchema = z.object({
@@ -173,7 +226,7 @@ export const postsRouter: any = o.router({
 	list: publicProcedure
 		.input(getPostsSchema)
 		.handler(async ({ input, context }) => {
-			const conditions = [];
+			const conditions: SQL[] = [];
 
 			// Build where conditions
 			if (input.postType) {
@@ -202,31 +255,31 @@ export const postsRouter: any = o.router({
 				);
 			}
 
-			const query = context.db.query.post.findMany({
-				where: and(...conditions),
-				with: {
-					author: {
-						columns: {
-							id: true,
-							name: true,
-							image: true,
+			const posts = await withDbRetry(() =>
+				context.db.query.post.findMany({
+					where: and(...conditions),
+					with: {
+						author: {
+							columns: {
+								id: true,
+								name: true,
+								image: true,
+							},
+						},
+						images: {
+							limit: 1,
+						},
+						tags: {
+							with: {
+								tag: true,
+							},
 						},
 					},
-					images: {
-						limit: 1,
-					},
-					tags: {
-						with: {
-							tag: true,
-						},
-					},
-				},
-				orderBy: [desc(post.createdAt)],
-				limit: input.limit,
-				offset: input.offset,
-			});
-
-			const posts = await query;
+					orderBy: [desc(post.createdAt)],
+					limit: input.limit,
+					offset: input.offset,
+				}),
+			);
 			let postsWithLikeStatus = posts.map((p) => ({ ...p, isLiked: false }));
 
 			// Check user's reactions if logged in
@@ -235,15 +288,17 @@ export const postsRouter: any = o.router({
 				const postIds = posts.map((p) => p.id);
 
 				if (postIds.length > 0) {
-					const userReactions = await context.db.query.reaction.findMany({
-						where: and(
-							inArray(reaction.postId, postIds),
-							eq(reaction.userId, userId)
-						),
-						columns: {
-							postId: true,
-						}
-					});
+					const userReactions = await withDbRetry(() =>
+						context.db.query.reaction.findMany({
+							where: and(
+								inArray(reaction.postId, postIds),
+								eq(reaction.userId, userId),
+							),
+							columns: {
+								postId: true,
+							},
+						}),
+					);
 
 					const likedPostIds = new Set(userReactions.map((r) => r.postId));
 					postsWithLikeStatus = posts.map((p) => ({

@@ -3,6 +3,16 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 let client: S3Client | null = null;
 
+function getServerBaseUrl(): string {
+	const baseUrl =
+		process.env.SERVER_URL ||
+		process.env.NEXT_PUBLIC_SERVER_URL ||
+		process.env.BETTER_AUTH_URL ||
+		"http://localhost:3000";
+
+	return baseUrl.replace(/\/$/, "");
+}
+
 function requiredEnv(name: string): string {
 	const value = process.env[name];
 	if (!value) {
@@ -84,10 +94,7 @@ export async function uploadToR2(
 		return `${publicUrl}/${encodeURIComponent(fileName)}`;
 	}
 
-	const serverUrl = (process.env.SERVER_URL || "http://localhost:3000").replace(
-		/\/$/,
-		"",
-	);
+	const serverUrl = getServerBaseUrl();
 	return `${serverUrl}/r2/${encodeURIComponent(fileName)}`;
 }
 

@@ -186,11 +186,10 @@ export function CreatePostForm({ onSubmit, isLoading }: CreatePostFormProps) {
 						<div className="space-y-3">
 							<Label className="font-medium text-base text-gray-300">Attachments</Label>
 							<div
-								className={`relative cursor-pointer rounded-xl border-2 border-dashed p-8 text-center transition-all duration-200 ${
-									isUploading
+								className={`relative cursor-pointer rounded-xl border-2 border-dashed p-8 text-center transition-all duration-200 ${isUploading
 										? "border-primary/50 bg-primary/10"
 										: "border-gray-700 hover:border-primary/50 hover:bg-gray-800/50"
-								}`}
+									}`}
 								onClick={() => fileInputRef.current?.click()}
 								onDragOver={(e) => {
 									e.preventDefault();
@@ -241,17 +240,17 @@ export function CreatePostForm({ onSubmit, isLoading }: CreatePostFormProps) {
 												<p className="text-gray-500 text-xs">
 													Supported: JPEG, PNG, GIF, WebP
 												</p>
-											<p className="text-gray-500 text-xs">
-												Max 10MB per image
-											</p>
-										</div>
-									</>
-								)}
+												<p className="text-gray-500 text-xs">
+													Max 10MB per image
+												</p>
+											</div>
+										</>
+									)}
+								</div>
 							</div>
-						</div>
-						{uploadError && (
-							<div className="flex items-center gap-2 rounded-lg border border-red-500/50 bg-red-500/10 p-3 text-red-400">
-								<AlertCircle className="h-4 w-4 shrink-0" />
+							{uploadError && (
+								<div className="flex items-center gap-2 rounded-lg border border-red-500/50 bg-red-500/10 p-3 text-red-400">
+									<AlertCircle className="h-4 w-4 shrink-0" />
 									<p className="text-sm">{uploadError}</p>
 								</div>
 							)}
@@ -269,34 +268,34 @@ export function CreatePostForm({ onSubmit, isLoading }: CreatePostFormProps) {
 												<div className="flex min-w-0 flex-1 items-center gap-3">
 													{file.type.startsWith("image/") ? (
 														<div className="relative">
-														<img
-															src={file.url}
-															alt={file.name}
-															className="h-12 w-12 rounded-lg border border-gray-700 object-cover"
-														/>
-														<CheckCircle className="-top-1 -right-1 absolute h-4 w-4 rounded-full bg-gray-900 text-green-500" />
+															<img
+																src={file.url}
+																alt={file.name}
+																className="h-12 w-12 rounded-lg border border-gray-700 object-cover"
+															/>
+															<CheckCircle className="-top-1 -right-1 absolute h-4 w-4 rounded-full bg-gray-900 text-green-500" />
 														</div>
 													) : (
 														<div className="flex h-12 w-12 items-center justify-center rounded-lg border border-blue-500/50 bg-blue-500/10">
 															<File className="h-6 w-6 text-blue-400" />
 															<CheckCircle className="-top-1 -right-1 absolute h-4 w-4 rounded-full bg-gray-900 text-green-500" />
 														</div>
-														)}
-														<div className="min-w-0 flex-1">
-															<p className="truncate font-medium text-sm text-gray-300">
-																{file.name}
-															</p>
-															<p className="text-gray-500 text-xs">
-																{formatFileSize(file.size)}
-															</p>
-														</div>
+													)}
+													<div className="min-w-0 flex-1">
+														<p className="truncate font-medium text-sm text-gray-300">
+															{file.name}
+														</p>
+														<p className="text-gray-500 text-xs">
+															{formatFileSize(file.size)}
+														</p>
 													</div>
-													<Button
-														type="button"
-														variant="ghost"
-														size="sm"
-														onClick={() => removeFile(file.id)}
-														className="shrink-0 text-gray-400 hover:bg-red-500/10 hover:text-red-400"
+												</div>
+												<Button
+													type="button"
+													variant="ghost"
+													size="sm"
+													onClick={() => removeFile(file.id)}
+													className="shrink-0 text-gray-400 hover:bg-red-500/10 hover:text-red-400"
 												>
 													<X className="h-4 w-4" />
 												</Button>
@@ -403,11 +402,11 @@ export function CreatePostForm({ onSubmit, isLoading }: CreatePostFormProps) {
 							)}
 						</div>
 
-					{/* Submit */}
-					<div className="flex flex-col-reverse gap-3 border-t border-gray-800 pt-4 sm:flex-row">
-						<Button
-							type="button"
-							variant="outline"
+						{/* Submit */}
+						<div className="flex flex-col-reverse gap-3 border-t border-gray-800 pt-4 sm:flex-row">
+							<Button
+								type="button"
+								variant="outline"
 								onClick={() => {
 									setTitle("");
 									setContent("");

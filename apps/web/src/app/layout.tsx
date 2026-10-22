@@ -16,8 +16,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-	title: "Work-diaries",
-	description: "Work-diaries",
+	title: "Dev Diaries",
+	description: "Dev Diaries - a social feed for developers",
 };
 
 export default function RootLayout({

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "./ui/card";
+import { resolveMediaUrl } from "@/lib/utils";
 
 interface PostCardProps {
 	post: {
@@ -73,10 +74,10 @@ export function PostCard({ post }: PostCardProps) {
 							<img
 								src={post.author.image}
 								alt={post.author.name}
-								className="h-9 w-9 flex-shrink-0 rounded-full object-cover ring-2 ring-border sm:h-10 sm:w-10"
+								className="h-9 w-9 shrink-0 rounded-full object-cover ring-2 ring-border sm:h-10 sm:w-10"
 							/>
 						) : (
-							<div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 font-semibold text-primary ring-2 ring-border sm:h-10 sm:w-10">
+							<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 font-semibold text-primary ring-2 ring-border sm:h-10 sm:w-10">
 								{post.author.name.charAt(0).toUpperCase()}
 							</div>
 						)}
@@ -90,7 +91,7 @@ export function PostCard({ post }: PostCardProps) {
 						</div>
 					</div>
 					<span
-						className="flex-shrink-0 text-lg opacity-80 sm:text-xl"
+						className="shrink-0 text-lg opacity-80 sm:text-xl"
 						title={post.postType}
 					>
 						{getPostTypeEmoji(post.postType)}
@@ -114,7 +115,7 @@ export function PostCard({ post }: PostCardProps) {
 				{post.images && post.images.length > 0 && (
 					<div className="overflow-hidden rounded-lg border border-border/50">
 						<img
-							src={post.images[0].thumbnailUrl || post.images[0].url}
+							src={resolveMediaUrl(post.images[0].thumbnailUrl || post.images[0].url)}
 							alt={post.images[0].alt || "Post image"}
 							className="h-48 w-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
 						/>

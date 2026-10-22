@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye, Heart, MessageCircle, UserPlus } from "lucide-react";
+import { Eye, Heart, MessageCircle, Sparkles, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -98,7 +98,7 @@ function ActivityMessage({ activity }: { activity: Activity }) {
 					<strong>{activity.user.name}</strong> liked your post{" "}
 				<Link
 					href={`/post/${activity.post?.id}`}
-					className="text-primary hover:underline"
+					className="text-cyan-200 hover:underline"
 					>
 						"{activity.post?.title}"
 					</Link>
@@ -110,7 +110,7 @@ function ActivityMessage({ activity }: { activity: Activity }) {
 					<strong>{activity.user.name}</strong> commented on your post{" "}
 					<Link
 						href={`/post/${activity.post?.id}`}
-						className="text-indigo-600 hover:underline"
+						className="text-cyan-200 hover:underline"
 					>
 						"{activity.post?.title}"
 					</Link>
@@ -128,7 +128,7 @@ function ActivityMessage({ activity }: { activity: Activity }) {
 					<strong>{activity.user.name}</strong> viewed your post{" "}
 					<Link
 						href={`/post/${activity.post?.id}`}
-						className="text-indigo-600 hover:underline"
+						className="text-cyan-200 hover:underline"
 					>
 						"{activity.post?.title}"
 					</Link>
@@ -158,10 +158,10 @@ export default function ActivityPage() {
 
 	if (isPending) {
 		return (
-			<div className="flex min-h-screen items-center justify-center bg-gray-950">
+			<div className="flex min-h-screen items-center justify-center bg-[radial-gradient(circle_at_top_left,rgba(96,165,250,0.08),transparent_26%),#050816]">
 				<div className="text-center">
 					<div className="mb-4 h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-					<p className="text-gray-400">Loading...</p>
+					<p className="text-sm text-white/60">Loading activity...</p>
 				</div>
 			</div>
 		);
@@ -172,25 +172,30 @@ export default function ActivityPage() {
 	}
 
 	return (
-		<div className="min-h-screen bg-gray-950">
-			<div className="container mx-auto max-w-2xl px-4 py-6">
-				{/* Header */}
-				<div className="mb-6">
-					<h1 className="font-bold text-2xl text-white">Activity</h1>
-					<p className="text-gray-400">See what's happening with your posts</p>
-				</div>
+		<div className="min-h-screen bg-[radial-gradient(circle_at_top_right,rgba(168,85,247,0.12),transparent_24%),radial-gradient(circle_at_bottom_left,rgba(16,185,129,0.08),transparent_26%),#050816] pb-20 text-white md:pb-8">
+			<div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+				<section className="rounded-4xl border border-white/10 bg-white/4 p-5 backdrop-blur-xl sm:p-7">
+					<div className="space-y-2">
+						<div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-white/70 text-xs uppercase tracking-[0.16em]">
+							<Sparkles className="h-3.5 w-3.5" />
+							Activity Stream
+						</div>
+						<h1 className="font-semibold text-3xl tracking-tight sm:text-4xl">Everything around your posts</h1>
+						<p className="text-sm text-white/62 sm:text-base">Likes, comments, follows, and views in one timeline.</p>
+					</div>
+				</section>
 
-				{/* Activity Feed */}
+				<div className="max-w-3xl">
 				{loading ? (
 					<div className="space-y-4">
 						{[...Array(5)].map((_, i) => (
-							<Card key={`loading-skeleton-${i}`} className="animate-pulse bg-gray-900/50 border-gray-800">
+							<Card key={`loading-skeleton-${i}`} className="animate-pulse border-white/10 bg-white/4">
 								<CardContent className="p-4">
 									<div className="flex items-center space-x-3">
-										<div className="h-10 w-10 rounded-full bg-gray-800" />
+										<div className="h-10 w-10 rounded-full bg-white/12" />
 										<div className="flex-1">
-											<div className="mb-2 h-4 w-3/4 rounded bg-gray-800" />
-											<div className="h-3 w-1/4 rounded bg-gray-800" />
+											<div className="mb-2 h-4 w-3/4 rounded bg-white/12" />
+											<div className="h-3 w-1/4 rounded bg-white/12" />
 										</div>
 									</div>
 								</CardContent>
@@ -198,13 +203,10 @@ export default function ActivityPage() {
 						))}
 					</div>
 				) : activities.length === 0 ? (
-					<div className="py-12 text-center">
-						<div className="mb-4 text-6xl">📭</div>
-						<h3 className="mb-2 font-semibold text-white text-xl">
-							No activity yet
-						</h3>
-						<p className="text-gray-400">
-							When people interact with your posts, you'll see it here
+					<div className="rounded-3xl border border-white/10 bg-white/4 py-12 text-center">
+						<h3 className="mb-2 font-semibold text-xl">No activity yet</h3>
+						<p className="text-sm text-white/60">
+							When people interact with your posts, you will see it here.
 						</p>
 					</div>
 				) : (
@@ -212,7 +214,7 @@ export default function ActivityPage() {
 						{activities.map((activity) => (
 							<Card
 								key={activity.id}
-								className="transition-shadow hover:shadow-md bg-gray-900/80 border-gray-800"
+								className="border-white/10 bg-white/4 transition-colors hover:bg-white/7"
 							>
 								<CardContent className="p-4">
 									<div className="flex items-start space-x-3">
@@ -233,7 +235,7 @@ export default function ActivityPage() {
 														<ActivityMessage activity={activity} />
 													</p>
 												</div>
-												<p className="text-gray-500 text-xs">
+												<p className="text-white/45 text-xs">
 												{formatTimeAgo(activity.createdAt)}
 											</p>
 										</div>
@@ -243,6 +245,7 @@ export default function ActivityPage() {
 						))}
 					</div>
 				)}
+				</div>
 			</div>
 		</div>
 	);
