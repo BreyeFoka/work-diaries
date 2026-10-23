@@ -19,7 +19,7 @@ const socialProviders = {
 				google: {
 					clientId: process.env.GOOGLE_CLIENT_ID,
 					clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-					prompt: "select_account",
+					prompt: "select_account" as const,
 				},
 			}
 		: {}),
