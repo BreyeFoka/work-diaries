@@ -12,6 +12,7 @@ import { ZodToJsonSchemaConverter } from "@orpc/zod/zod4";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
+import { uploadRoutes } from "./upload.js";
 
 const app = new Hono();
 
@@ -87,10 +88,7 @@ app.get("/r2/*", async (c) => {
 	const { GetObjectCommand } = await import("@aws-sdk/client-s3");
 
 	if (!isR2Configured()) {
-		return c.json(
-			{ error: "R2 storage is not configured on the server" },
-			503,
-		);
+		return c.json({ error: "R2 storage is not configured on the server" }, 503);
 	}
 
 	try {
@@ -114,62 +112,25 @@ app.get("/r2/*", async (c) => {
 		});
 	} catch (error) {
 		console.error("Error serving R2 file:", error);
-		if (error instanceof Error) {
-			return c.json({ error: error.message }, 404);
-		}
 		return c.json({ error: "File not found" }, 404);
 	}
 });
 
-// File upload endpoint
-app.post("/upload", async (c) => {
-	try {
-		const body = await c.req.formData();
-		const file = body.get("file") as File;
-
-		if (!file) {
-			return c.json({ error: "No file uploaded" }, 400);
-		}
-
-		// Validate file type (only images)
-		const allowedTypes = ["image/jpeg", "image/png", "image/gif", "image/webp"];
-
-		if (!allowedTypes.includes(file.type)) {
-			return c.json({ error: "Only image files are allowed" }, 400);
-		}
-
-		// Validate file size (10MB limit)
-		if (file.size > 10 * 1024 * 1024) {
-			return c.json({ error: "File too large (max 10MB)" }, 400);
-		}
-
-		// Convert file to buffer
-		const arrayBuffer = await file.arrayBuffer();
-		const buffer = Buffer.from(arrayBuffer);
-
-		// Upload to R2
-		const { uploadToR2, generateUniqueFileName } = await import("./lib/r2.js");
-		const filename = generateUniqueFileName(file.name);
-		const fileUrl = await uploadToR2(buffer, filename, file.type);
-
-		return c.json({
-			success: true,
-			file: {
-				url: fileUrl,
-				filename: filename,
-				originalName: file.name,
-				size: file.size,
-				mimetype: file.type,
-			},
-		});
-	} catch (error) {
-		console.error("Upload error:", error);
-		if (error instanceof Error) {
-			return c.json({ error: error.message }, 500);
-		}
-		return c.json({ error: "Upload failed" }, 500);
-	}
-});
+// File upload endpoint (signed-in users only)
+app.route(
+	"/",
+	uploadRoutes({
+		getSession: (headers) => auth.api.getSession({ headers }),
+		store: async (buffer, originalName, mimetype) => {
+			const { uploadToR2, generateUniqueFileName } = await import(
+				"./lib/r2.js"
+			);
+			const filename = generateUniqueFileName(originalName);
+			const url = await uploadToR2(buffer, filename, mimetype);
+			return { url, filename };
+		},
+	}),
+);
 
 app.on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw));
 

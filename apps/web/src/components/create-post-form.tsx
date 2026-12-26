@@ -58,10 +58,12 @@ export function CreatePostForm({ onSubmit, isLoading }: CreatePostFormProps) {
 		const response = await fetch(`${serverUrl}/upload`, {
 			method: "POST",
 			body: formData,
+			credentials: "include",
 		});
 
 		if (!response.ok) {
-			throw new Error(`Upload failed: ${response.statusText}`);
+			const detail = await response.json().catch(() => null);
+			throw new Error(detail?.error ?? `Upload failed: ${response.statusText}`);
 		}
 
 		const result = await response.json();

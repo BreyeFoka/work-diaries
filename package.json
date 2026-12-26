@@ -18,7 +18,8 @@
 		"db:push": "turbo -F @Work-diaries/db db:push",
 		"db:studio": "turbo -F @Work-diaries/db db:studio",
 		"db:generate": "turbo -F @Work-diaries/db db:generate",
-		"db:migrate": "turbo -F @Work-diaries/db db:migrate"
+		"db:migrate": "turbo -F @Work-diaries/db db:migrate",
+		"test": "turbo test"
 	},
 	"dependencies": {
 		"dotenv": "^17.2.2",

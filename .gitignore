@@ -48,3 +48,5 @@ coverage
 .cache
 tmp
 temp
+# Local uploads (files go to R2)
+apps/server/uploads/
